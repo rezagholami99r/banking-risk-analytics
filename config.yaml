@@ -1,0 +1,101 @@
+project:
+  name: banking-risk-analytics
+  seed: 42
+
+database:
+  engine: sqlite                     # sqlite | sqlserver
+  sqlite_path: data/raw/bank.sqlite
+  # Used only when engine == sqlserver:
+  sqlserver_connection: "mssql+pyodbc://user:pass@localhost/BankRisk?driver=ODBC+Driver+17+for+SQL+Server"
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+
+  credit:
+    file: data/raw/accepted_2007_to_2018Q4.csv.gz
+    sample_rows: 300000          # None = all rows; smaller = faster
+    column_mapping:
+      facility_amount:    loan_amnt
+      monthly_income:     annual_inc
+      debt_to_income:     dti
+      credit_score:       fico_range_low
+      employment_length:  emp_length
+      loan_purpose:       purpose
+      home_ownership:     home_ownership
+      loan_status:        loan_status
+
+  liquidity:
+    source: synthetic_calibrated
+    n_transactions: 200000
+    calibration_note: "Approximate mix from CBI stability reports; illustrative only"
+    deposit_mix:
+      current: 0.30
+      savings: 0.35
+      short_term: 0.20
+      long_term: 0.15
+
+  market:
+    source: yfinance_ir
+    start_date: "2020-01-01"
+    symbols:
+      tedpix: "شاخص کل"
+      usd: "USD"
+
+credit_risk:
+  test_size: 0.25
+  models:
+    logistic_regression:
+      C: 1.0
+      max_iter: 2000
+      class_weight: balanced
+    xgboost:
+      n_estimators: 400
+      max_depth: 4
+      learning_rate: 0.05
+      subsample: 0.9
+      colsample_bytree: 0.9
+    lightgbm:
+      n_estimators: 400
+      max_depth: 5
+      learning_rate: 0.05
+      num_leaves: 31
+  calibration: isotonic
+  lgd: 0.45
+  ead_factor: 1.0
+
+liquidity_risk:
+  run_off_factors:
+    current: 0.10
+    savings: 0.05
+    short_term: 0.15
+    long_term: 0.05
+  hqla_haircut:
+    cash: 0.00
+    gov_bonds: 0.02
+    corporate_bonds: 0.15
+  nsfr_required_stable_funding:
+    current: 0.05
+    savings: 0.10
+    short_term: 0.50
+    long_term: 0.90
+  nsfr_available_stable_funding:
+    short_term: 0.50
+    long_term: 0.90
+  stress_scenarios:
+    mild: 1.5
+    moderate: 2.5
+    severe: 4.0
+
+market_risk:
+  confidence_levels: [0.95, 0.99]
+  horizon_days: 1
+  lookback_days: 500
+  stress_scenarios:
+    equity_shock: -0.10
+    fx_shock: -0.15
+    rate_shock: 0.02
+
+reporting:
+  output_dir: reports
+  figures_dir: reports/figures
