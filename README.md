@@ -33,3 +33,8 @@ A bank that cannot measure these risks can fail. This project shows how a data s
 - **Reproducible.** One command (`python run_all.py`) regenerates every number, table, and chart in this README.
 
 ## Project structure (what's where)
+## How to run it
+
+```bash
+pip install -r requirements.txt
+python run_all.py
