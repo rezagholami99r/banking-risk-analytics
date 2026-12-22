@@ -1,0 +1,5 @@
+-r requirements-demo.lock
+xgboost-cpu==3.5.0
+lightgbm==4.7.0
+
+narwhals==2.31.0

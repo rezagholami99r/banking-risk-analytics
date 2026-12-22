@@ -12,3 +12,4 @@ reports/
 *_PRIVATE.csv
 .Rhistory
 .DS_Store
+.deps/

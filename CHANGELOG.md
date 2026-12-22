@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1
+
+- Added fully separate credit validation experiment, source profiling and reproducible public historical data procedure.
+- Compared four model families and three calibration variants, with selection and final evaluation kept separate.
+- Added month-cluster bootstrap intervals, vintage performance / PSI, global feature-permutation explanation, and retrospective screening economics.
+- Extended test suite and CI with the advanced credit case; raw data and borrower-level artifacts stay outside Git.
+
 ## 2.0
 
 - Rebuilt credit development around chronological cohorts, candidate calibration, proper KS handling and exposure-level loss proxies; separate real-data target with explicit limitations.

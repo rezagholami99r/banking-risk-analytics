@@ -32,3 +32,7 @@ Fixed long IRR notionals for equity and foreign currency. Generates reproducible
 - Output directories must be empty to prevent stale/mixed results. Private data and models are ignored by Git and must remain local; public demo contains aggregate summaries and generated charts only.
 - The report and summary tables are generated, not hand-entered. Tests include formula checks, ties, chronological separation, source contracts, SQL reconciliation, scenario monotonicity, no-lookahead checks and end-to-end execution.
 - R is an optional independent numeric logistic baseline using exported identical train/test cohorts, not an exact replica of the Python champion (different features and calibration). Run separately where R is installed.
+
+## V2.1 extension
+
+The separate [credit validation protocol](validation_protocol.md) and [actual-data case](lendingclub/validation_report.md) extend the same retrospective target and chronological cohort framework to the full public-source archive. The main synthetic V2 report remains an independent three-domain illustration; do not combine its synthetic credit results with measured LendingClub results. The actual-data validation CLI emits aggregate reports only.

@@ -88,6 +88,7 @@ def evaluate_credit(df: pd.DataFrame, seed: int, lgd: float, boosted: bool=False
     train,cal,val,test=(slices[x] for x in ["train","calibration","selection","test"])
     records=[]; select=[]; predictions={}; fitted={}; candidates={}; all_test={}
     for name,clf in _models(seed,boosted).items():
+        print(f"Fitting and calibrating {name}",flush=True)
         pipe=Pipeline([("pre",_preprocessor()),("clf",clf)])
         pipe.fit(train[FEATURES],train[TARGET])
         raw_cal=pipe.predict_proba(cal[FEATURES])[:,1]

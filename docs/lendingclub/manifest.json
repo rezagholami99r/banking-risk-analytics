@@ -1,0 +1,82 @@
+{
+  "version": "2.1",
+  "credit": {
+    "source": "LendingClub accepted-loan public archive (pinned mirror)",
+    "source_sha256": "3eae03c28fd9d2e8a076ebeb73507e8d4d0f44d90500decdb0936e0933d1f36a",
+    "input_rows": 2260701,
+    "eligible_rows_before_quality_checks": 618584,
+    "retained_rows": 618584,
+    "observation_cutoff": "2019-03-31",
+    "sample_rows": null,
+    "target": "Terminal charge-off among resolved mature 36-month loans; not a fixed-horizon PD",
+    "currency": "USD",
+    "limitations": "Accepted loans only; excludes unresolved and other statuses, introducing selection bias. Maturity cutoff is a declared screening assumption, not a certified historical status snapshot. No event-time history was supplied.",
+    "source_url": "https://huggingface.co/datasets/codesignal/lending-club-loan-accepted/resolve/c435da047e81f2875a23827c1548f5083a33d178/accepted_2007_to_2018Q4.csv",
+    "snapshot_basis": "Conservative March 2019 maturity screen; latest payment month March 2019, latest credit-pull month April 2019; terminal label snapshot not independently certified and not a historical as-of reconstruction",
+    "profile": {
+      "source_sha256": "3eae03c28fd9d2e8a076ebeb73507e8d4d0f44d90500decdb0936e0933d1f36a",
+      "source_rows": 2260701,
+      "numeric_id_rows": 2260668,
+      "date_ranges": {
+        "issue_d": {
+          "min": "2007-06-01",
+          "max": "2018-12-01",
+          "unparsed_labels": 0
+        },
+        "last_credit_pull_d": {
+          "min": "2007-05-01",
+          "max": "2019-04-01",
+          "unparsed_labels": 0
+        },
+        "last_pymnt_d": {
+          "min": "2007-12-01",
+          "max": "2019-03-01",
+          "unparsed_labels": 0
+        }
+      },
+      "status_counts": {
+        "Fully Paid": 1076751,
+        "Charged Off": 268559,
+        "Current": 878317,
+        "Late (31-120 days)": 21467,
+        "In Grace Period": 8436,
+        "Late (16-30 days)": 4349,
+        "Default": 40,
+        "Does not meet the credit policy. Status:Fully Paid": 1988,
+        "Does not meet the credit policy. Status:Charged Off": 761
+      }
+    }
+  },
+  "seed": 42,
+  "config_sha256": "9ab0248819e01482abc81a0b3393d85246d519e900747a9baa32d4a89edb2d1e",
+  "champion": "LogisticRegression",
+  "calibration": "raw",
+  "model_candidates": [
+    "HistGradientBoosting",
+    "LightGBM",
+    "LogisticRegression",
+    "XGBoost"
+  ],
+  "bootstrap": {
+    "bootstrap_valid_replicates": 250,
+    "holdout_month_clusters": 16,
+    "interpretation": "Conditional on fixed fitted model; resampled origination months, not training/model-selection uncertainty; few clusters imply unstable intervals"
+  },
+  "policy": {
+    "margin_assumption": 0.12,
+    "LGD_assumption": 0.45,
+    "threshold_selected_on_selection_cohort": 0.21386112361947412,
+    "economic_break_even": 0.21052631578947364,
+    "limitation": "Retrospective accepted-only exposure screen. Not observed profit, optimal approval policy, or causal savings; ignores timing, funding, capital, pricing variation, rejected applicants and decision costs."
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "xgboost-cpu": "3.5.0",
+    "lightgbm": "4.7.0",
+    "narwhals": "2.31.0"
+  }
+}

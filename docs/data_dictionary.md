@@ -26,3 +26,19 @@
 | pnl_IRR | IRR | Scenario P&L on explicit long notionals |
 
 The CSV outputs preserve units in headers or metadata; credit and ALM/market are independent cases. Never sum USD and IRR values. The real-input mode requires a snapshot date and validates essential columns, duplicate IDs and usable classes.
+
+## V2.1 credit validation outputs
+
+| Field | Unit | Definition |
+|---|---|---|
+| lower_95 / upper_95 | metric units | Conditional month-bootstrap percentile limits |
+| PSI_vs_selection | nonnegative | Score-distribution divergence using selection-cohort quantile bins; descriptive only |
+| calibration_gap | probability points | Mean probability minus observed event rate by holdout origination quarter |
+| mean_AUC_drop | AUC units | Holdout AUC change from repeated raw-feature permutation through the fixed champion |
+| fixed_cutoff | probability (or sentinel -1) | Policy threshold determined using selection cohort or algebra; -1 denotes no eligibility |
+| eligible_share | 0–1 | Share of already accepted holdout applicants fitting the hypothetical screen |
+| modeled_loss_proxy_USD | USD | Event probability × assumed LGD × eligible origination notional |
+| expected_contribution_proxy_USD | USD | Probability-weighted hypothetical outcome contribution under stated margin/LGD |
+| outcome_based_contribution_proxy_USD | USD | Hypothetical contribution replacing probability with observed terminal status; not actual profit |
+
+See the [validation protocol](validation_protocol.md) for precise assumptions and limitations.

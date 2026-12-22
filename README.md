@@ -1,16 +1,36 @@
-# Banking Risk Analytics · V2.0
+# Banking Risk Analytics · V2.1
 
-**A reproducible banking risk research portfolio** | Python · SQL · R · model validation · ALM stress testing
+**Evidence-based banking risk research portfolio** | Python · SQL · R · model validation · ALM stress testing
 
 **Reza Gholami** · Banking, finance and data analytics
 
 Modeling credit event risk is only the first step: risk teams need reliable probability estimates, exposure-weighted loss, funding resilience and actionable portfolio evidence. This project implements three independent cases from data contracts and modeling to validation, SQL reconciliation and a management-ready report.
 
-> **Research and portfolio demonstration, not a production credit decision system or regulatory submission.** The tracked run uses synthetic credit, deposit and market data. Credit amounts are USD; the separate liquidity and market cases are IRR. They are not the same bank or a consolidated portfolio.
+> **Research and portfolio demonstration, not a production credit decision system or regulatory submission.** Two evidence packages are deliberately separate: historical LendingClub credit validation (observed terminal status) and an offline synthetic demonstration of credit, liquidity and market mechanics. Credit amounts are USD; the separate liquidity and market cases are IRR. They are not the same bank or a consolidated portfolio.
 
-[**Open the generated management report**](docs/demo/final_report.md) · [Run manifest](docs/demo/manifest.json) · [Methodology](docs/methodology.md) · [Model card](docs/model_card.md) · [Data dictionary](docs/data_dictionary.md)
+[**Real-data credit validation and committee case**](docs/lendingclub/validation_report.md) · [Reproduction protocol](docs/validation_protocol.md) · [Synthetic three-risk management report](docs/demo/final_report.md) · [Model card](docs/model_card.md) · [Data dictionary](docs/data_dictionary.md)
 
-## Demonstration results
+## Historical credit validation — real public data
+
+The full pinned LendingClub archive was screened (2,260,701 parsed source rows); 618,584 mature, resolved 36-month originations were eligible (June 2007–December 2015). The untouched holdout covers 340,417 originations from September 2014–December 2015.
+
+| Validation evidence | Observed result / interpretation |
+|---|---|
+| Champion | Logistic regression, raw probabilities; selected by Brier score on the separate selection cohort from 4 algorithms × 3 calibration options |
+| Discrimination | AUC **0.627** (conditional month-bootstrap 95% interval 0.625–0.630), KS 0.184; **modest**, not production-grade validation |
+| Probability accuracy | Holdout Brier **0.123**, versus 0.127 for a fixed training-prevalence reference (+3.3% skill). Mean prediction 13.69% vs observed 14.82%; underprediction ≈1.13 percentage points |
+| Explainability | Credit score was the strongest global permutation predictor (mean AUC drop 0.078 across five repeats), followed by annual income and purpose |
+| Illustrative decision | A selection-cohort-fixed screen retains 93.0% of holdout originations with 14.07% observed terminal charge-off vs 14.82% overall. This is retrospective screening under explicit economics, not a causal risk reduction or realized profit |
+
+The [management case](docs/lendingclub/validation_report.md) makes these limitations and the independent validation gates explicit. A sound banking portfolio distinguishes model fit, probability quality and the economics of a decision instead of selecting the most complex model by reputation.
+
+![Real-data stability, explanation and policy scenarios](docs/lendingclub/figures/diagnostics.png)
+
+[Full report, charts and aggregate evidence](docs/lendingclub/validation_report.md) · [Source / runtime manifest](docs/lendingclub/manifest.json)
+
+The target is terminal charge-off among resolved mature accepted 36-month loans, not a 12-month PD. The study is retrospective and does not establish a causal or deployable lending policy.
+
+## Offline demonstration — synthetic data
 
 The following figures are derived from the tracked 12,000-origination **synthetic** run (seed 42), not claimed empirical results:
 
@@ -86,9 +106,19 @@ python run_all.py --credit-file data/raw/accepted_2007_to_2018Q4.csv.gz \
   --snapshot-date YYYY-MM-DD --output reports/lendingclub-run
 ```
 
-This mode estimates terminal charge-off among mature, resolved 36-month accepted loans. It is not a 12-month regulatory PD and has selection and censoring limitations. The complete pipeline was tested with a 3,000-row synthetic LendingClub-shaped contract fixture, not the actual downloaded dataset. A first-N row sample may not represent the full history.
+This mode estimates terminal charge-off among mature, resolved 36-month accepted loans. It is not a 12-month regulatory PD and has selection and censoring limitations. The one-command multi-risk pipeline was tested with a 3,000-row synthetic LendingClub-shaped contract fixture. The separate advanced validation experiment now processes the full public archive and documents the complete observed-data run. A first-N row sample may not represent the full history.
 
-To add XGBoost and LightGBM candidates, install `requirements-ml.txt` and pass `--boosted`. These candidates are optional and have not been run in the tracked baseline. For observed market prices, pass `--market-csv data/raw/prices.csv`; columns are date, equity_price, fx_price in IRR per unit. Validate the data provenance independently; no silent fallback occurs.
+To add XGBoost and LightGBM candidates, install `requirements-ml.txt` and pass `--boosted`. These candidates are optional in the offline baseline; all four model families were executed in the separate historical credit validation. For observed market prices, pass `--market-csv data/raw/prices.csv`; columns are date, equity_price, fx_price in IRR per unit. Validate the data provenance independently; no silent fallback occurs.
+
+### Advanced credit validation
+
+For the fully documented real-data experiment, fixed source revision and checksum, see [reproduction protocol](docs/validation_protocol.md). Run the enhanced diagnostics offline with:
+
+```bash
+python validate_credit.py --demo --bootstrap-replicates 60 --output reports/validation-demo
+```
+
+This produces aggregate evidence on probability uncertainty, vintage stability, feature permutation and policy economics. The advanced real-data path uses the CPU dependency lock where available.
 
 ### Optional R cross-check
 
@@ -107,6 +137,8 @@ This separate base-R logistic baseline uses the same train/test cohorts and nume
 - `src/reporting/` — report generation
 - `src/common/`, `sql/` — SQLite load and reconciliation
 - `R/`, `tests/`, `.github/workflows/` — cross-check and quality controls
+- `validate_credit.py` and `profile_lendingclub.py` — actual-data validation and aggregate source profiling
+- `docs/lendingclub/` — curated actual-data report, figures, source manifest and aggregate results
 - `docs/demo/` — curated synthetic report, figures and aggregate evidence (no private records)
 
 ## Limitations and controls
