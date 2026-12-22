@@ -64,7 +64,7 @@ Then run the pipeline. Everything else — the database, processed files, figure
 
 ## Full analysis
 
-The complete analysis with charts and management recommendations is in [reports/final_report.md](reports/final_report.md).
+See [Key results](#key-results) for an illustrative summary. To generate the full report locally, see [Getting the data](#getting-the-data) and [How to run it](#how-to-run-it).
 
 ## Data sources
 
