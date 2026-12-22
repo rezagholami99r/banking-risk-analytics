@@ -1,38 +1,25 @@
-"""Load DataFrames into SQLite (default) or SQL Server, and run SQL queries."""
+"""Persist and reconcile the scored credit holdout using SQLite."""
 from __future__ import annotations
 
+import sqlite3
 from pathlib import Path
-
 import pandas as pd
-from sqlalchemy import create_engine, text
 
 
-def get_engine(cfg, paths):
-    engine_type = cfg["database"]["engine"].lower()
-    if engine_type == "sqlite":
-        paths["db"].parent.mkdir(parents=True, exist_ok=True)
-        return create_engine(f"sqlite:///{paths['db']}")
-    elif engine_type == "sqlserver":
-        return create_engine(cfg["database"]["sqlserver_connection"])
-    raise ValueError(f"Unsupported database.engine: {engine_type}")
-
-
-def create_schema(cfg, paths) -> None:
-    engine = get_engine(cfg, paths)
-    schema_sql = (paths["root"] / "sql" / "schema.sql").read_text(encoding="utf-8")
-    with engine.begin() as conn:
-        for stmt in [s.strip() for s in schema_sql.split(";") if s.strip()]:
-            conn.execute(text(stmt))
-    print("[db_loader] schema created")
-
-
-def load_dataframe(df: pd.DataFrame, table: str, cfg, paths) -> None:
-    engine = get_engine(cfg, paths)
-    df.to_sql(table, engine, if_exists="replace", index=False)
-    print(f"[db_loader] loaded {len(df):>8,} rows → {table}")
-
-
-def run_query(query_file: str, cfg, paths) -> pd.DataFrame:
-    engine = get_engine(cfg, paths)
-    sql = (paths["root"] / "sql" / "queries" / query_file).read_text(encoding="utf-8")
-    return pd.read_sql(text(sql), engine)
+def reconcile_credit(scored: pd.DataFrame, output_dir: Path, root: Path) -> pd.DataFrame:
+    # Explicit schema and query are part of the executed pipeline.
+    database=output_dir/"portfolio.sqlite"
+    if database.exists():
+        database.unlink()
+    with sqlite3.connect(database) as conn:
+        conn.executescript((root/"sql/schema.sql").read_text(encoding="utf-8"))
+        rows=[(str(r.loan_id),str(r.issue_date.date()),str(r.loan_purpose) if pd.notna(r.loan_purpose) else "UNKNOWN",
+               float(r.EAD_proxy),float(r.PD_proxy),float(r.LGD_assumption),
+               float(r.EL_proxy),int(r.default_flag)) for r in scored.itertuples()]
+        conn.executemany("INSERT INTO scored_loans VALUES (?,?,?,?,?,?,?,?)",rows)
+        result=pd.read_sql_query((root/"sql/queries/portfolio_summary.sql").read_text(encoding="utf-8"),conn)
+        if abs(result.total_EAD.sum()-scored.EAD_proxy.sum())>1e-5*max(1,scored.EAD_proxy.sum()):
+            raise ValueError("SQLite exposure reconciliation failed")
+        if abs(result.total_EL.sum()-scored.EL_proxy.sum())>1e-5*max(1,scored.EL_proxy.sum()):
+            raise ValueError("SQLite expected loss reconciliation failed")
+    return result

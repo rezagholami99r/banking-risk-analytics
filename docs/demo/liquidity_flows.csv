@@ -1,0 +1,6 @@
+line,direction,amount,factor,stressable
+less_stable_retail,out,25900016006.439274,0.1,True
+stable_retail,out,57126937218.35923,0.05,True
+short_term_corporate,out,20117632331.195488,0.4,True
+other_contractual_outflows,out,5157229277.7997,1.0,False
+eligible_loan_receipts,in,5157229277.7997,0.5,False

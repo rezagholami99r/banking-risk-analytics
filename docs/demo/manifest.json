@@ -1,0 +1,29 @@
+{
+  "version": "2.0",
+  "credit": {
+    "source": "Synthetic USD originations; no actual customer records",
+    "target": "Simulated 12-month binary default event",
+    "currency": "USD",
+    "retained_rows": 12000,
+    "limitations": "Generator assumptions only; not real-world model performance"
+  },
+  "liquidity": {
+    "source": "synthetic IRR",
+    "balance_sheet_reconciled": true
+  },
+  "market": {
+    "source": "Synthetic correlated fat-tailed equity/FX returns (not TEDPIX or observed FX)",
+    "source_sha256": null
+  },
+  "seed": 42,
+  "config_sha256": "9ab0248819e01482abc81a0b3393d85246d519e900747a9baa32d4a89edb2d1e",
+  "champion": "LogisticRegression",
+  "champion_calibration": "sigmoid",
+  "runtime": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit_learn": "1.8.0",
+    "matplotlib": "3.10.8"
+  }
+}

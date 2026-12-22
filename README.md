@@ -1,81 +1,118 @@
-# Banking Credit & Liquidity Risk Analytics
+# Banking Risk Analytics · V2.0
 
-An end-to-end risk analytics framework for a retail bank, built with Python, R, and SQL.
+**A reproducible banking risk research portfolio** | Python · SQL · R · model validation · ALM stress testing
 
-## What this project does
+**Reza Gholami** · Banking, finance and data analytics
 
-Banks face three big risks. This project analyzes all three, from raw data to a management-ready report:
+Modeling credit event risk is only the first step: risk teams need reliable probability estimates, exposure-weighted loss, funding resilience and actionable portfolio evidence. This project implements three independent cases from data contracts and modeling to validation, SQL reconciliation and a management-ready report.
 
-- **Credit Risk** — Which borrowers are likely to default, and how much could we lose? We build a machine-learning model that predicts default probability (PD), evaluate it with AUC and KS, and compute Expected Loss (PD × LGD × EAD).
-- **Liquidity Risk** — If depositors withdraw their money quickly, can the bank survive? We analyze deposit behavior, compute the Liquidity Coverage Ratio (LCR) and Net Stable Funding Ratio (NSFR), and stress-test them under deposit run-off scenarios.
-- **Market Risk** — How much could we lose if markets crash? We compute Historical Value-at-Risk (VaR) and Expected Shortfall for equity and FX exposures, and run stress scenarios.
+> **Research and portfolio demonstration, not a production credit decision system or regulatory submission.** The tracked run uses synthetic credit, deposit and market data. Credit amounts are USD; the separate liquidity and market cases are IRR. They are not the same bank or a consolidated portfolio.
 
-## Why this matters
+[**Open the generated management report**](docs/demo/final_report.md) · [Run manifest](docs/demo/manifest.json) · [Methodology](docs/methodology.md) · [Model card](docs/model_card.md) · [Data dictionary](docs/data_dictionary.md)
 
-A bank that cannot measure these risks can fail. This project shows the full analytics layer a bank's risk team uses every day: data ingestion, modeling, validation, stress testing, and reporting.
+## Demonstration results
 
-## Key results
+The following figures are derived from the tracked 12,000-origination **synthetic** run (seed 42), not claimed empirical results:
 
-- **Credit model:** best AUC 0.71 (LightGBM), KS 0.34 — strong discrimination for a retail loan portfolio.
-- **Expected Loss:** portfolio EL rate around 8% of total exposure.
-- **Liquidity:** LCR and NSFR both above the 100% regulatory minimum in the base case; LCR falls below 100% under a severe deposit run-off, showing the need for a larger HQLA buffer.
-- **Market risk:** 99% one-day VaR for TEDPIX is around 3.5%; a combined equity and FX shock produces a large portfolio impact.
+| Risk case | Generated finding |
+|---|---|
+| Credit | Logistic regression + sigmoid calibration selected before the final holdout; OOT AUC ≈ 0.790, KS ≈ 0.462, Brier ≈ 0.152 |
+| Credit loss | 1,820 holdout originations, loan-level probability and assumed LGD/EAD; 11.76% illustrative loss proxy / origination amount |
+| Liquidity | Base LCR 185.6%, severe runoff 67.1%; modeled shortfall IRR 14.65bn; NSFR 126.1% under stated factors |
+| Market | 99% one-day portfolio VaR ≈ 2.17% of long notional; adverse combined equity/FX shock −13.0% |
 
-Numbers are illustrative and come from the data mix described below. The pipeline is config-driven: point it at any real dataset by editing `config.yaml`.
+![Credit holdout ROC, reliability and risk segments](docs/demo/figures/credit.png)
 
-## What makes this project different
+<details>
+<summary>Liquidity and market risk visuals</summary>
 
-- **Real data, not toy examples.** Credit risk uses the public LendingClub dataset (millions of real loans). Market risk uses Iranian market data (TEDPIX, USD) via `yfinance-ir` when available.
-- **Config-driven.** Every assumption (run-off factors, LGD, VaR confidence levels) lives in `config.yaml`. To use your own data, you change one file — not the code.
-- **Three languages.** Python for modeling, R for independent cross-validation of the PD model, SQL for portfolio queries.
-- **Reproducible.** One command (`python run_all.py`) regenerates every number, table, and chart.
+![Liquidity stress and deposit stock evolution](docs/demo/figures/liquidity.png)
+
+![Portfolio VaR backtest and stress P&L](docs/demo/figures/market.png)
+
+</details>
+
+## What this demonstrates
+
+| Workstream | Design and controls |
+|---|---|
+| Credit | Application feature contract, time-based train/calibration/selection/test cohorts, logistic and boosted baselines, raw/isotonic/sigmoid comparisons, Brier-led selection, independent holdout, risk bands and policy trade-offs, loan-level loss and concentration |
+| Liquidity | Synthetic single-currency reconciled balance sheet and monthly deposit stock-flow, haircuts and eligibility assumptions, capped inflows, LCR/NSFR, runoff sensitivity |
+| Market | Position-weighted historical VaR and expected shortfall, prior-only rolling forecasts, nonoverlapping realization windows, explicit equity/FX stress exposures |
+| Engineering | YAML assumptions, one-command pipeline, data quality checks, local-only private artifacts, SQLite reconciliation, unit/integration tests, CI definition, generated Markdown and visuals |
+| R | Independent numeric logistic sanity-check baseline on the exact exported training and holdout cohorts; optional, separate from Python execution |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Credit input: demo or local LendingClub] --> C[Data contract and time cohorts]
+    C --> D[Train / calibrate / select]
+    D --> E[Holdout: model risk and loss]
+    E --> F[SQLite reconciliation]
+    G[IRR deposit stock and funding] --> H[LCR / NSFR / runoff stress]
+    I[Market price input or demo] --> J[Position-weighted VaR / ES / backtest]
+    E --> K[Generated report and charts]
+    F --> K
+    H --> K
+    J --> K
+    C --> L[Optional R baseline]
+```
+
+## Quickstart
+
+Requires Python 3.11+ (tracked run: Python 3.12). POSIX commands:
+
+```bash
+git clone --branch v2-professional-upgrade https://github.com/rezagholami99r/banking-risk-analytics.git
+cd banking-risk-analytics
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-demo.lock
+python -m unittest discover -v
+python run_all.py --demo --output reports/demo-run
+```
+
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. The demo requires no downloaded source data or network calls. Use a new or empty output folder per run.
+
+The report is generated at `reports/demo-run/final_report.md`, alongside figures, aggregate CSVs and a provenance manifest. Borrower-level scores, model artifacts and SQLite are local-only and must not be published. The snapshot versions in the lock file match the demonstrated direct dependencies; transitive dependencies can still vary. See manifest for the run's core environment.
+
+### Optional real-data experiment
+
+Acquire the [LendingClub accepted-loan dataset](https://www.kaggle.com/datasets/wordsforthewise/lending-club) separately, subject to its terms. Supply the known observation date for your actual data snapshot; **do not simply copy a guessed date**.
+
+```bash
+python run_all.py --credit-file data/raw/accepted_2007_to_2018Q4.csv.gz \
+  --snapshot-date YYYY-MM-DD --output reports/lendingclub-run
+```
+
+This mode estimates terminal charge-off among mature, resolved 36-month accepted loans. It is not a 12-month regulatory PD and has selection and censoring limitations. The complete pipeline was tested with a 3,000-row synthetic LendingClub-shaped contract fixture, not the actual downloaded dataset. A first-N row sample may not represent the full history.
+
+To add XGBoost and LightGBM candidates, install `requirements-ml.txt` and pass `--boosted`. These candidates are optional and have not been run in the tracked baseline. For observed market prices, pass `--market-csv data/raw/prices.csv`; columns are date, equity_price, fx_price in IRR per unit. Validate the data provenance independently; no silent fallback occurs.
+
+### Optional R cross-check
+
+```bash
+Rscript R/credit_risk_model.R reports/demo-run
+```
+
+This separate base-R logistic baseline uses the same train/test cohorts and numeric features, but not the Python champion's categorical features or calibration. Its metrics are not claimed in the tracked Python run.
 
 ## Project structure
 
-- `config.yaml` — all assumptions live here.
-- `run_all.py` — one command runs the full pipeline.
-- `data/` — raw and processed data.
-- `src/ingestion/` — load and clean data.
-- `src/credit_risk/` — PD model, AUC/KS, Expected Loss.
-- `src/liquidity_risk/` — LCR, NSFR, stress tests.
-- `src/market_risk/` — VaR, stress scenarios.
-- `src/reporting/` — KPI summary and final report.
-- `R/` — R cross-check of the PD model.
-- `sql/` — schema and analytical queries.
-- `reports/` — generated report and figures.
-- `tests/` — unit tests.
+- `src/ingestion/` — validated input contract and synthetic origination generation
+- `src/credit_risk/` — probability development, validation, exposure economics
+- `src/liquidity_risk/` — balance sheet, deposit history and stress
+- `src/market_risk/` — historical risk, rolling forecasts and stress
+- `src/reporting/` — report generation
+- `src/common/`, `sql/` — SQLite load and reconciliation
+- `R/`, `tests/`, `.github/workflows/` — cross-check and quality controls
+- `docs/demo/` — curated synthetic report, figures and aggregate evidence (no private records)
 
-## How to run it
+## Limitations and controls
 
-Install dependencies and run the full pipeline:
+No regulatory compliance or real-bank performance is claimed. Default target, timing, data lineage, concentration, capital and loss accounting are distinct concepts. The project deliberately avoids treating lifetime charge-off as 12-month PD, mixing USD/IRR, inventing a rate shock without cash-flow durations, or reporting synthetic prices as actual TEDPIX/FX observations. Actual production use requires independent model validation, data availability checks, monitoring and jurisdiction-specific risk policies.
 
-    pip install -r requirements.txt
-    python run_all.py
+V1 described the repository as MIT-licensed; no separate license file was present. V2 does not make a new licensing decision.
 
-The pipeline generates a final report at `reports/final_report.md`.
-
-## Getting the data
-
-The LendingClub dataset (~500 MB) is not committed to this repository. Download it from [Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club) and place it at:
-
-    data/raw/accepted_2007_to_2018Q4.csv.gz
-
-Then run the pipeline. Everything else — the database, processed files, figures, and report — is generated automatically.
-
-## Full analysis
-
-See [Key results](#key-results) for an illustrative summary. To generate the full report locally, see [Getting the data](#getting-the-data) and [How to run it](#how-to-run-it).
-
-## Data sources
-
-- **Credit:** [LendingClub public dataset](https://www.kaggle.com/datasets/wordsforthewise/lending-club) (Kaggle).
-- **Market:** TEDPIX and USD via `yfinance-ir`; falls back to a calibrated synthetic series when unavailable.
-- **Liquidity:** synthetic, calibrated to approximate Iranian banking ratios. No public loan-level deposit dataset exists; this limitation is documented in `config.yaml`.
-
-## Author
-
-Reza Gholami — Data Scientist focused on banking & Finance risk analytics.
-
-## License
-
-MIT
+**Contact:** Reza Gholami | [GitHub profile](https://github.com/rezagholami99r)

@@ -1,0 +1,11 @@
+side,line,amount,factor,hqla
+funding,less_stable_retail,25900016006.439274,0.9,none
+funding,stable_retail,57126937218.35923,0.95,none
+funding,short_term_corporate,20117632331.195488,0.5,none
+funding,term_wholesale,8251566844.479519,0.5,none
+funding,equity,12377350266.719278,1.0,none
+asset,cash,8664145186.703495,0.0,L1
+asset,government_bonds,14852820320.063133,0.05,L1
+asset,eligible_level2a_bonds,7426410160.031567,0.15,L2A
+asset,retail_loans,80452776733.67531,0.85,none
+asset,other_assets,12377350266.719278,1.0,none

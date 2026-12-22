@@ -1,0 +1,5 @@
+scenario,equity_shock,fx_shock,pnl_IRR,pnl_pct
+equity_selloff,-0.15,0.0,-900000000.0,-0.09
+fx_reversal,0.0,-0.1,-400000000.0,-0.04
+combined_adverse,-0.15,-0.1,-1300000000.0,-0.13
+local_currency_depreciation,-0.08,0.12,0.0,0.0

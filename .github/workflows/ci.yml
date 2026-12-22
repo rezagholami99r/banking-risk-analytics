@@ -1,0 +1,37 @@
+name: Risk analytics quality checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    env:
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -v
+      - run: python run_all.py --demo --output reports/ci-demo
+      - uses: r-lib/actions/setup-r@v2
+        if: matrix.python-version == '3.12'
+      - run: Rscript R/credit_risk_model.R reports/ci-demo
+        if: matrix.python-version == '3.12'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-report-${{ matrix.python-version }}
+          path: |
+            reports/ci-demo/final_report.md
+            reports/ci-demo/figures/
+            reports/ci-demo/manifest.json
+          retention-days: 7
